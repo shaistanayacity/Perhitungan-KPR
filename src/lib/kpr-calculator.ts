@@ -206,8 +206,9 @@ export function isOctoBooThemeActive(date: Date = new Date()): boolean {
 }
 
 // ---- Tema "End of Year" — HANYA Desember 2026 ----
-// Murni ganti tampilan (bingkai full-bleed bendera/balon ulang tahun, lihat
-// public/invoice-endofyear-frame.png) — TIDAK ada diskon/subsidi tambahan.
+// Murni ganti tampilan (bingkai full-bleed "New Year 2027" — kepingan salju &
+// kembang api emas, lihat public/invoice-endofyear-frame.png) — TIDAK ada
+// diskon/subsidi tambahan.
 // Promo OctoBoo! sendiri sudah berhenti akhir November 2026 (lihat isPromoAktif),
 // jadi invoice Desember tetap pakai harga & Diskon PPN DTP normal, cuma
 // bingkainya yang berganti.

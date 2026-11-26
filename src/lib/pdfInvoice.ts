@@ -37,8 +37,8 @@ const HALLOWEEN_TABLE_HEAD_TEXT: RGB = [43, 33, 24];
 
 // Palet edisi "End of Year" — cuma dipakai Desember 2026 (lihat isEndOfYearThemeActive
 // di kpr-calculator.ts). Bingkainya (public/invoice-endofyear-frame.png) latar putih
-// dengan aksen bendera merah/kuning & balon navy/emas di atas-bawah saja, jadi palet
-// konten tetap navy/emas seperti DEFAULT — cuma border & zebra dihangatkan dikit biar
+// dengan aksen kepingan salju & kembang api emas "New Year 2027" di atas-bawah saja,
+// jadi palet konten tetap navy/emas seperti DEFAULT — cuma border & zebra dihangatkan dikit biar
 // nyambung sama warna bingkai, bukan desain baru dari nol.
 const ENDOFYEAR_BORDER: RGB = [232, 210, 175];
 const ENDOFYEAR_ZEBRA: RGB = [250, 244, 232];
