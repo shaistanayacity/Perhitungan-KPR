@@ -205,6 +205,21 @@ export function isOctoBooThemeActive(date: Date = new Date()): boolean {
   return date.getFullYear() === OCTOBOO_THEME_TAHUN && date.getMonth() === OCTOBOO_THEME_BULAN;
 }
 
+// ---- Tema "End of Year" — Desember 2026 s.d. Januari 2027 ----
+// Murni ganti tampilan (bingkai full-bleed resmi "2026 End of Year" — logo &
+// pita emas di pojok, lihat public/invoice-endofyear-frame.png) — TIDAK ada
+// diskon/subsidi tambahan.
+// Promo OctoBoo! sendiri sudah berhenti akhir November 2026 (lihat isPromoAktif),
+// jadi invoice Desember–Januari tetap pakai harga & Diskon PPN DTP normal, cuma
+// bingkainya yang berganti. Rentangnya lintas tahun (Des 2026 → Jan 2027), jadi
+// dibandingkan sebagai tanggal langsung — bukan getFullYear()+getMonth() seperti
+// tema/promo lain di atas yang masih dalam satu tahun kalender.
+const ENDOFYEAR_THEME_START = new Date(2026, 11, 1); // 1 Des 2026
+const ENDOFYEAR_THEME_END = new Date(2027, 1, 1); // eksklusif — s.d. akhir Jan 2027
+
+export function isEndOfYearThemeActive(date: Date = new Date()): boolean {
+  return date >= ENDOFYEAR_THEME_START && date < ENDOFYEAR_THEME_END;
+}
 /** Diskon & subsidi angsuran promo "OctoBoo!" — aktif Oktober s.d. November
  * 2026. Terpisah dari isOctoBooThemeActive karena promonya diperpanjang 1
  * bulan tanpa tema Halloween-nya. */
