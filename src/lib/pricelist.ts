@@ -35,8 +35,8 @@ export const MONTANA_UNITS: PropertyUnit[] = [
   // Tambahan Desember 2026 — LB/LT mengikuti tipe yang sama di atas (NEW GWEN HOOK
   // 45/112, NEW GWEN 42/72). hargaKpr diisi = hargaAsli karena Diskon PPN DTP
   // sudah dihapus (field ini cuma dicatat ke log Supabase).
-  { id: "montana-newgwenhook-f9-08", cluster: "MONTANA", tipe: "NEW GWEN HOOK", lb: 45, lt: 112, blok: "F9-8", noUnit: "08", hargaAsli: 885_000_000, hargaKpr: 885_000_000, specialUnit: true },
-  { id: "montana-newgwenhook-f10-08", cluster: "MONTANA", tipe: "NEW GWEN HOOK", lb: 45, lt: 112, blok: "F10-8", noUnit: "08", hargaAsli: 895_000_000, hargaKpr: 895_000_000, specialUnit: true },
+  { id: "montana-newgwenhook-f9-08", cluster: "MONTANA", tipe: "NEW GWEN HOOK", lb: 45, lt: 112, blok: "F9-8", noUnit: "08", hargaAsli: 895_000_000, hargaKpr: 895_000_000, specialUnit: true },
+  { id: "montana-newgwenhook-f10-08", cluster: "MONTANA", tipe: "NEW GWEN HOOK", lb: 45, lt: 112, blok: "F10-8", noUnit: "08", hargaAsli: 885_000_000, hargaKpr: 885_000_000, specialUnit: true },
   { id: "montana-newgwen-f9", cluster: "MONTANA", tipe: "NEW GWEN", lb: 42, lt: 72, blok: "F9", noUnit: "02-07", hargaAsli: 680_000_000, hargaKpr: 680_000_000 },
   { id: "montana-newgwen-f10", cluster: "MONTANA", tipe: "NEW GWEN", lb: 42, lt: 72, blok: "F10", noUnit: "01-07", hargaAsli: 680_000_000, hargaKpr: 680_000_000 },
 ];
