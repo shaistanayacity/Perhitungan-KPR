@@ -15,16 +15,11 @@ export interface PropertyUnit {
   hargaAsli: number; // Harga jual asli/list price
   hargaKpr: number; // Harga Properti (KPR) — harga dasar untuk kalkulasi simulasi
   specialUnit?: boolean; // Unit "Special / Double Facade"
-  // Diskon PPN DTP default dibulatkan ke BAWAH ke kelipatan Rp1.000.000 (lihat
-  // hitungDiskonPpnDtp di kpr-calculator.ts). Untuk unit tertentu yang datanya
-  // resmi memang dibulatkan ke TERDEKAT, set true di sini — pengecualian per
-  // unit, bukan aturan global.
-  roundPpnDtp?: boolean;
   // Promo "OctoBoo!" (Oktober–November 2026, lihat isPromoAktif di
-  // kpr-calculator.ts): nominal flat yang MENGGANTIKAN hasil hitung Diskon PPN
-  // DTP/Harga untuk unit ini selama periode promo — berlaku di Hard Cash, Tunai
-  // Bertahap, dan KPR sekaligus. Unit yang tidak diisi field ini tetap pakai
-  // rumus normal walau promo aktif.
+  // kpr-calculator.ts): nominal flat Diskon Harga untuk unit ini selama
+  // periode promo — berlaku di Hard Cash, Tunai
+  // Bertahap, dan KPR sekaligus. Unit yang tidak diisi field ini
+  // tidak dapat diskon walau promo aktif.
   promoOctoBooDiskonHarga?: number;
 }
 
@@ -34,9 +29,16 @@ export const MONTANA_UNITS: PropertyUnit[] = [
   { id: "montana-newgwen-f3", cluster: "MONTANA", tipe: "NEW GWEN", lb: 42, lt: 72, blok: "F3", noUnit: "01-08", hargaAsli: 680_000_000, hargaKpr: 631_000_000, promoOctoBooDiskonHarga: 35_000_000 },
   { id: "montana-newgwen-f5", cluster: "MONTANA", tipe: "NEW GWEN", lb: 42, lt: 72, blok: "F5", noUnit: "02-07", hargaAsli: 680_000_000, hargaKpr: 631_000_000, promoOctoBooDiskonHarga: 35_000_000 },
   { id: "montana-darlene-f1", cluster: "MONTANA", tipe: "DARLENE", lb: 45, lt: 91, blok: "F2-2", noUnit: "05", hargaAsli: 795_000_000, hargaKpr: 735_000_000, promoOctoBooDiskonHarga: 45_000_000 },
-  { id: "montana-gwenhook-f15", cluster: "MONTANA", tipe: "GWEN HOOK", lb: 38, lt: 106, blok: "F15-8", noUnit: "08", hargaAsli: 800_000_000, hargaKpr: 739_000_000, specialUnit: true, roundPpnDtp: true, promoOctoBooDiskonHarga: 45_000_000 },
+  { id: "montana-gwenhook-f15", cluster: "MONTANA", tipe: "GWEN HOOK", lb: 38, lt: 106, blok: "F15-8", noUnit: "08", hargaAsli: 800_000_000, hargaKpr: 739_000_000, specialUnit: true, promoOctoBooDiskonHarga: 45_000_000 },
   { id: "montana-gwenhook-f9-01", cluster: "MONTANA", tipe: "GWEN HOOK", lb: 38, lt: 106, blok: "F9-01", noUnit: "01", hargaAsli: 815_000_000, hargaKpr: 753_000_000, specialUnit: true, promoOctoBooDiskonHarga: 50_000_000 },
-  { id: "montana-newgwenhook-f5-08", cluster: "MONTANA", tipe: "NEW GWEN HOOK", lb: 45, lt: 112, blok: "F5-8", noUnit: "08", hargaAsli: 885_000_000, hargaKpr: 816_000_000, specialUnit: true, roundPpnDtp: true, promoOctoBooDiskonHarga: 55_000_000 },
+  { id: "montana-newgwenhook-f5-08", cluster: "MONTANA", tipe: "NEW GWEN HOOK", lb: 45, lt: 112, blok: "F5-8", noUnit: "08", hargaAsli: 885_000_000, hargaKpr: 816_000_000, specialUnit: true, promoOctoBooDiskonHarga: 55_000_000 },
+  // Tambahan Desember 2026 — LB/LT mengikuti tipe yang sama di atas (GWEN HOOK
+  // 38/106, NEW GWEN 42/72). hargaKpr diisi = hargaAsli karena Diskon PPN DTP
+  // sudah dihapus (field ini cuma dicatat ke log Supabase).
+  { id: "montana-gwenhook-f9-08", cluster: "MONTANA", tipe: "GWEN HOOK", lb: 38, lt: 106, blok: "F9-8", noUnit: "08", hargaAsli: 885_000_000, hargaKpr: 885_000_000, specialUnit: true },
+  { id: "montana-gwenhook-f10-08", cluster: "MONTANA", tipe: "GWEN HOOK", lb: 38, lt: 106, blok: "F10-8", noUnit: "08", hargaAsli: 895_000_000, hargaKpr: 895_000_000, specialUnit: true },
+  { id: "montana-newgwen-f9", cluster: "MONTANA", tipe: "NEW GWEN", lb: 42, lt: 72, blok: "F9", noUnit: "02-07", hargaAsli: 680_000_000, hargaKpr: 680_000_000 },
+  { id: "montana-newgwen-f10", cluster: "MONTANA", tipe: "NEW GWEN", lb: 42, lt: 72, blok: "F10", noUnit: "01-07", hargaAsli: 680_000_000, hargaKpr: 680_000_000 },
 ];
 
 export const SIERRA_UNITS: PropertyUnit[] = [

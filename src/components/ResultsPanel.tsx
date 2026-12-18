@@ -75,7 +75,7 @@ export default function ResultsPanel({
             <div className="flex flex-wrap items-center gap-1.5">
               <Pill tone="gold">{getTermLabel(state.term)}</Pill>
               {result.promoSubsidiAngsuranAktif && (
-                <Pill tone="success">{isOctoBooThemeActive() ? "Promo OctoBOO!" : "Promo Spesial"}</Pill>
+                <Pill tone="success">{isOctoBooThemeActive() ? "End Year Sales" : "Promo Spesial"}</Pill>
               )}
             </div>
             <p className="font-brand mt-2.5 text-2xl text-foreground">
@@ -135,8 +135,8 @@ export default function ResultsPanel({
           {result.diskonCustom > 0 && (
             <StatRow label="Diskon Khusus" value={`− ${formatRupiah(result.diskonCustom)}`} negative />
           )}
-          {result.diskonPpnDtp > 0 && (
-            <StatRow label={getDiskonHargaLabel()} value={`− ${formatRupiah(result.diskonPpnDtp)}`} negative />
+          {result.diskonHarga > 0 && (
+            <StatRow label={getDiskonHargaLabel()} value={`− ${formatRupiah(result.diskonHarga)}`} negative />
           )}
           <StatRow label="Harga Transaksi" value={formatRupiah(result.hargaSetelahDiskon)} emphasis />
         </SectionCard>

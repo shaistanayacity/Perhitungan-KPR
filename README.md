@@ -8,11 +8,10 @@ Excel setiap ada calon pembeli bertanya simulasi cicilan.
 ## Fitur
 
 - **Form input bertahap** (Profil → Properti → Term & KPR) dengan validasi.
-- **16 unit** pricelist resmi (9 tipe Montana + 7 tipe Sierra, termasuk unit
+- **23 unit** pricelist resmi (12 unit Montana + 11 unit Sierra, termasuk unit
   special/double facade), auto-populate LB/LT/blok/harga.
 - **3 skema Term of Payment**: Hard Cash 1 Bulan, Tunai Bertahap (6/9 bulan
-  tanpa UM), dan KPR DP 0% — masing-masing dengan rumus diskon PPN DTP &
-  anuitas sesuai `SIMULASI_PEMBAYARAN_SHAISTANAYA_CITY.xlsx`.
+  tanpa UM), dan KPR DP 0% — masing-masing dengan rumus anuitas sesuai `SIMULASI_PEMBAYARAN_SHAISTANAYA_CITY.xlsx`.
 - **Live preview** hasil simulasi (6 section: Data Pembeli, Data Properti,
   Breakdown Harga, Term of Payment, KPR Breakdown, Ringkasan Cash Flow).
 - **Export invoice PDF** profesional (logo, breakdown lengkap, T&C, rekening
@@ -47,7 +46,7 @@ Supabase yang nonaktif dan fallback ke default 3,81% p.a.
 
 Lihat `src/lib/kpr-calculator.ts` untuk implementasi rumus:
 
-- **Diskon PPN DTP** = `ROUNDDOWN((basis × 11%) − 15.000.000, -6)`
+- **Diskon PPN DTP**: dihapus (Desember 2026) — tidak dihitung/ditampilkan lagi.
 - **Anuitas KPR**: `A = P × [r(1+r)^n] / [(1+r)^n − 1]`
 
 Data pricelist ada di `src/lib/pricelist.ts` (harga, UTJ, T&C per cluster).

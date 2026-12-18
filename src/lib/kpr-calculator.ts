@@ -1,11 +1,9 @@
 // Calculation engine — KPR Calculator Tool Shaistanaya City
 // Formula & aturan diambil dari BRIEF_KPR_CALCULATOR_TOOL_LENGKAP.docx §3.2 & §7,
-// direvisi sesuai instruksi "Revisi TOOLS" (basis harga jadi Harga Jual + Diskon
-// PPN DTP dihitung live, bukan lagi angka jadi di pricelist).
+// direvisi sesuai instruksi "Revisi TOOLS" (basis harga jadi Harga Jual).
 //
-// Basis harga sekarang selalu "Harga Jual" (= unit.hargaAsli, harga list resmi
-// sebelum diskon apapun). Diskon PPN DTP dihitung live dari rumus insentif
-// pemerintah (bukan lagi kolom "Harga Properti (KPR)" siap pakai di pricelist).
+// Basis harga selalu "Harga Jual" (= unit.hargaAsli, harga list resmi sebelum
+// diskon apapun). Diskon PPN DTP sudah dihapus seluruhnya (Desember 2026).
 
 import { PropertyUnit, UTJ_BY_CLUSTER } from "./pricelist";
 import { formatRupiah } from "./format";
@@ -131,7 +129,7 @@ export interface CalculationResult {
   hargaJual: number;
   diskonTunaiKeras: number; // khusus Hard Cash, 0 untuk term lain
   diskonCustom: number;
-  diskonPpnDtp: number;
+  diskonHarga: number;
   hargaSetelahDiskon: number; // "Harga Transaksi" — UTJ TIDAK dikurangkan di sini, supaya
   // tidak kelihatan dipotong dua kali (UTJ sudah tampil sebagai baris tersendiri di
   // Term of Payment, dan sisaPelunasan/pokokKpr di bawah sudah benar memperhitungkannya).
@@ -166,25 +164,12 @@ export interface CalculationResult {
   cashFlow: CashFlowMilestone[];
 }
 
-/** Diskon PPN DTP (insentif pemerintah) — rumus resmi, hasil akhir saja yang
- * ditampilkan ke dashboard/invoice, bukan langkah rumusnya:
- * ((Harga Jual − diskon lain) / 1,16) × 11% − 15.000.000
- * (Catatan: versi awal rumus ini sempat menambahkan +Rp4.000.000 sebelum dibagi
- * 1,16 — ternyata itu bukan bagian dari rumus resminya dan sudah dihapus.)
- * Hasil akhir dibulatkan ke bawah ke kelipatan Rp1.000.000 terdekat (mis.
- * Rp60.672.413 → Rp60.000.000), sesuai konvensi pembulatan insentif ini —
- * KECUALI unit yang ditandai `roundPpnDtp: true` di pricelist.ts, yang datanya
- * resmi dibulatkan ke TERDEKAT (bukan ke bawah). Ini pengecualian per unit,
- * bukan aturan global. */
-function hitungDiskonPpnDtp(hargaSetelahDiskonLain: number, roundPpnDtp = false): number {
-  const nilai = (hargaSetelahDiskonLain / 1.16) * 0.11 - 15_000_000;
-  const pembulatan = roundPpnDtp ? Math.round : Math.floor;
-  return Math.max(0, pembulatan(nilai / 1_000_000) * 1_000_000);
-}
-
+// ---- Diskon PPN DTP: DIHAPUS (Desember 2026) ----
+// Sesuai instruksi terbaru, Diskon PPN DTP tidak lagi dihitung maupun
+// ditampilkan di dashboard/invoice untuk semua unit — Harga Transaksi kini
+// = Harga Jual − Diskon Tunai Keras (Hard Cash) − Diskon Khusus.
+//
 // ---- Promo "OctoBoo!" ----
-// Rumus Diskon PPN DTP di atas TETAP ADA dan dipakai lagi otomatis begitu
-// promo berakhir (atau untuk unit yang tidak ikut promo) — tidak dihapus.
 //
 // Tema visual (dekorasi Halloween full-bleed di invoice, lihat isOctoBooThemeActive
 // & pdfInvoice.ts) HANYA berlaku Oktober 2026. Diskon & subsidi angsurannya
@@ -210,7 +195,7 @@ export function isOctoBooThemeActive(date: Date = new Date()): boolean {
 // pita emas di pojok, lihat public/invoice-endofyear-frame.png) — TIDAK ada
 // diskon/subsidi tambahan.
 // Promo OctoBoo! sendiri sudah berhenti akhir November 2026 (lihat isPromoAktif),
-// jadi invoice Desember–Januari tetap pakai harga & Diskon PPN DTP normal, cuma
+// jadi invoice Desember–Januari tetap pakai harga normal (tanpa Diskon PPN DTP), cuma
 // bingkainya yang berganti. Rentangnya lintas tahun (Des 2026 → Jan 2027), jadi
 // dibandingkan sebagai tanggal langsung — bukan getFullYear()+getMonth() seperti
 // tema/promo lain di atas yang masih dalam satu tahun kalender.
@@ -227,27 +212,23 @@ export function isPromoAktif(date: Date = new Date()): boolean {
   return date.getFullYear() === PROMO_TAHUN && date.getMonth() >= PROMO_BULAN_MULAI && date.getMonth() <= PROMO_BULAN_SELESAI;
 }
 
-/** Label baris diskon di hasil/invoice — "Diskon Harga" selama promo aktif
- * (menggantikan "Diskon PPN DTP"), berlaku untuk SEMUA unit di periode itu
- * biar konsisten, walau nominalnya sendiri cuma di-override untuk unit yang
- * ikut promo (lihat hitungDiskonHarga). */
-export function getDiskonHargaLabel(date: Date = new Date()): string {
-  return isPromoAktif(date) ? "Diskon Harga" : "Diskon PPN DTP";
+/** Label baris diskon promo di hasil/invoice. Baris ini hanya muncul kalau
+ * nominalnya > 0 (yaitu selama promo OctoBoo! aktif untuk unit yang ikut). */
+export function getDiskonHargaLabel(): string {
+  return "Diskon Harga";
 }
 
-/** Diskon PPN DTP / Diskon Harga — selama promo aktif DAN unit ini ikut promo
- * (unit.promoOctoBooDiskonHarga terisi), nominalnya flat dari pricelist,
- * menggantikan rumus di atas sepenuhnya (berlaku sama di Hard Cash, Tunai
- * Bertahap, maupun KPR). Unit yang tidak ikut promo tetap pakai
- * hitungDiskonPpnDtp seperti biasa. */
-function hitungDiskonHarga(unit: PropertyUnit, hargaSetelahDiskonLain: number): number {
+/** Diskon Harga promo OctoBoo! — selama promo aktif DAN unit ini ikut promo
+ * (unit.promoOctoBooDiskonHarga terisi), nominalnya flat dari pricelist. Di luar
+ * itu 0 (Diskon PPN DTP sudah dihapus, tidak ada rumus pengganti). */
+function hitungDiskonHarga(unit: PropertyUnit): number {
   if (isPromoAktif() && unit.promoOctoBooDiskonHarga !== undefined) {
     return unit.promoOctoBooDiskonHarga;
   }
-  return hitungDiskonPpnDtp(hargaSetelahDiskonLain, unit.roundPpnDtp);
+  return 0;
 }
 
-/** Harga setelah diskon (Diskon Khusus + PPN DTP) untuk skema KPR — basis yang
+/** Harga setelah diskon (Diskon Khusus + Diskon Harga promo) untuk skema KPR — basis yang
  * dipakai `calculateSimulation` untuk menghitung Uang Muka (`uangMuka = ini ×
  * dpPercent`), BUKAN Harga Jual mentah. Diekspos supaya form (field DP Nominal)
  * bisa mengonversi nominal↔persen pakai basis yang SAMA dengan hasil akhir —
@@ -256,8 +237,8 @@ function hitungDiskonHarga(unit: PropertyUnit, hargaSetelahDiskonLain: number): 
 export function hitungHargaSetelahDiskonKpr(unit: PropertyUnit, diskonCustom: number): number {
   const hargaJual = unit.hargaAsli;
   const dc = Math.max(0, diskonCustom);
-  const diskonPpnDtp = hitungDiskonHarga(unit, hargaJual - dc);
-  return hargaJual - dc - diskonPpnDtp;
+  const diskonHarga = hitungDiskonHarga(unit);
+  return hargaJual - dc - diskonHarga;
 }
 
 /** Susun tier eksplisit (dalam bulan) — TIDAK auto-mengisi sisa tenor ke tier
@@ -343,8 +324,8 @@ export function calculateSimulation(input: CalculatorInput): CalculationResult {
 
   if (term === "HARD_CASH") {
     const diskonTunaiKeras = hargaJual * 0.05;
-    const diskonPpnDtp = hitungDiskonHarga(unit, hargaJual - diskonTunaiKeras - diskonCustom);
-    const hargaSetelahDiskon = hargaJual - diskonTunaiKeras - diskonCustom - diskonPpnDtp;
+    const diskonHarga = hitungDiskonHarga(unit);
+    const hargaSetelahDiskon = hargaJual - diskonTunaiKeras - diskonCustom - diskonHarga;
     // Uang Muka 80% dihitung dari Harga Jual (harga list), BUKAN dari harga setelah diskon.
     const uangMuka80 = hargaJual * 0.8;
     const sisaPelunasan = hargaSetelahDiskon - utj - uangMuka80;
@@ -359,7 +340,7 @@ export function calculateSimulation(input: CalculatorInput): CalculationResult {
       hargaJual,
       diskonTunaiKeras,
       diskonCustom,
-      diskonPpnDtp,
+      diskonHarga,
       hargaSetelahDiskon,
       utj,
       uangMuka: uangMuka80,
@@ -383,8 +364,8 @@ export function calculateSimulation(input: CalculatorInput): CalculationResult {
   }
 
   if (term === "TUNAI_BERTAHAP") {
-    const diskonPpnDtp = hitungDiskonHarga(unit, hargaJual - diskonCustom);
-    const hargaSetelahDiskon = hargaJual - diskonCustom - diskonPpnDtp;
+    const diskonHarga = hitungDiskonHarga(unit);
+    const hargaSetelahDiskon = hargaJual - diskonCustom - diskonHarga;
     const tenorBulan = Math.max(1, Math.round(input.tenorBertahapBulan ?? 6));
     const sisaPelunasan = hargaSetelahDiskon - utj;
     // Cicilan rutin (angsuran ke-1 s/d ke-(N-1)) = Harga Jual dibagi rata tenor — angka
@@ -438,7 +419,7 @@ export function calculateSimulation(input: CalculatorInput): CalculationResult {
       hargaJual,
       diskonTunaiKeras: 0,
       diskonCustom,
-      diskonPpnDtp,
+      diskonHarga,
       hargaSetelahDiskon,
       utj,
       uangMuka: 0,
@@ -467,8 +448,8 @@ export function calculateSimulation(input: CalculatorInput): CalculationResult {
   const tenorTahun = input.tenorTahun ?? 20;
   const dpPercent = Math.min(Math.max(input.dpPercent ?? 0, 0), 0.9);
   const kprMode: KprMode = input.kprMode ?? "FIX";
-  const diskonPpnDtp = hitungDiskonHarga(unit, hargaJual - diskonCustom);
-  const hargaSetelahDiskon = hargaJual - diskonCustom - diskonPpnDtp;
+  const diskonHarga = hitungDiskonHarga(unit);
+  const hargaSetelahDiskon = hargaJual - diskonCustom - diskonHarga;
   const uangMuka = hargaSetelahDiskon * dpPercent;
   const pokokKpr = hargaSetelahDiskon - utj - uangMuka;
 
@@ -519,7 +500,7 @@ export function calculateSimulation(input: CalculatorInput): CalculationResult {
     hargaJual,
     diskonTunaiKeras: 0,
     diskonCustom,
-    diskonPpnDtp,
+    diskonHarga,
     hargaSetelahDiskon,
     utj,
     uangMuka,
