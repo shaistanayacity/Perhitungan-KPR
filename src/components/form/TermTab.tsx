@@ -21,7 +21,7 @@ export default function TermTab({
   const unit = state.unitId ? getUnitById(state.unitId) : undefined;
   const isKpr = state.term === "KPR";
   // Basis Uang Muka yang SEBENARNYA dipakai calculateSimulation (harga setelah
-  // Diskon Khusus + PPN DTP) — dipakai untuk konversi nominal↔persen di field
+  // Diskon Khusus + Diskon Harga promo) — dipakai untuk konversi nominal↔persen di field
   // DP Nominal, supaya nominal yang diketik user pas dengan Uang Muka di invoice.
   const hargaSetelahDiskonKpr = unit ? hitungHargaSetelahDiskonKpr(unit, state.diskonCustom) : 0;
 

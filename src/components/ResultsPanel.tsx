@@ -135,8 +135,8 @@ export default function ResultsPanel({
           {result.diskonCustom > 0 && (
             <StatRow label="Diskon Khusus" value={`− ${formatRupiah(result.diskonCustom)}`} negative />
           )}
-          {result.diskonPpnDtp > 0 && (
-            <StatRow label={getDiskonHargaLabel()} value={`− ${formatRupiah(result.diskonPpnDtp)}`} negative />
+          {result.diskonHarga > 0 && (
+            <StatRow label={getDiskonHargaLabel()} value={`− ${formatRupiah(result.diskonHarga)}`} negative />
           )}
           <StatRow label="Harga Transaksi" value={formatRupiah(result.hargaSetelahDiskon)} emphasis />
         </SectionCard>

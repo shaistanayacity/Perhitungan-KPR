@@ -341,8 +341,8 @@ export async function generateInvoicePdf(
     breakdownRows.push(["Diskon Tunai Keras (5%)", `- ${formatRupiah(result.diskonTunaiKeras)}`]);
   if (result.diskonCustom > 0)
     breakdownRows.push(["Diskon Khusus", `- ${formatRupiah(result.diskonCustom)}`]);
-  if (result.diskonPpnDtp > 0)
-    breakdownRows.push([getDiskonHargaLabel(), `- ${formatRupiah(result.diskonPpnDtp)}`]);
+  if (result.diskonHarga > 0)
+    breakdownRows.push([getDiskonHargaLabel(), `- ${formatRupiah(result.diskonHarga)}`]);
   breakdownRows.push(["Harga Transaksi", formatRupiah(result.hargaSetelahDiskon)]);
 
   const termRows: [string, string][] = [
