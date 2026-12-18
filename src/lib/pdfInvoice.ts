@@ -364,7 +364,7 @@ export async function generateInvoicePdf(
     ]);
   if (result.promoSubsidiAngsuranAktif)
     termRows.push([
-      seasonalTheme === "octoboo" ? "Promo OctoBOO!" : "Promo Spesial",
+      seasonalTheme === "octoboo" ? "End Year Sales" : "Promo Spesial",
       `Subsidi Angsuran ${formatRupiah(result.subsidiAngsuranNominal)} Selama ${result.subsidiAngsuranBulan} Bulan`,
     ]);
 
